@@ -1,0 +1,510 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.app { max-width: 700px; margin: 0 auto; padding: 1.5rem 1rem 3rem; font-family: 'Calibri','Gill Sans','Trebuchet MS',sans-serif; font-size: 14px; }
+.header { text-align: center; margin-bottom: 1.5rem; }
+.header h1 { font-size: 21px; font-weight: 700; color: var(--color-text-primary); }
+.header p { font-size: 13px; color: var(--color-text-secondary); margin-top: 5px; }
+.progress-wrap { background: var(--color-background-secondary); border-radius: 999px; height: 5px; margin-bottom: 4px; }
+.progress-bar { background: #185FA5; height: 5px; border-radius: 999px; transition: width 0.4s ease; }
+.progress-label { font-size: 12px; color: var(--color-text-secondary); text-align: right; margin-bottom: 1rem; }
+.step-dots { display: flex; justify-content: center; gap: 7px; margin-bottom: 1rem; flex-wrap: wrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); transition: all 0.2s; }
+.dot.active { background: #185FA5; border-color: #185FA5; transform: scale(1.3); }
+.dot.done { background: #639922; border-color: #639922; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.2rem; margin-bottom: 0.8rem; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.sec-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: 0.8rem; padding-bottom: 0.4rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.field { margin-bottom: 0.75rem; }
+.field:last-child { margin-bottom: 0; }
+label { display: block; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 3px; }
+input[type=text], input[type=tel], input[type=date], textarea, select {
+  width: 100%; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md);
+  padding: 8px 11px; font-size: 14px; color: var(--color-text-primary); background: var(--color-background-primary);
+  font-family: 'Calibri','Gill Sans','Trebuchet MS',sans-serif; transition: border-color 0.2s;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: #185FA5; box-shadow: 0 0 0 2px rgba(24,95,165,0.1); }
+textarea { resize: vertical; min-height: 65px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.yn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.yn-item label { font-size: 13px; color: var(--color-text-primary); margin-bottom: 4px; }
+.yn-group { display: flex; gap: 8px; }
+.yn-btn { flex:1; padding:8px; border:0.5px solid var(--color-border-secondary); border-radius:var(--border-radius-md); font-size:13px; cursor:pointer; background:var(--color-background-primary); color:var(--color-text-secondary); text-align:center; transition:all 0.15s; }
+.yn-btn.ja { background:#E8F4E8; border-color:#639922; color:#3B6D11; font-weight:700; }
+.yn-btn.nein { background:#FEF3F3; border-color:#E24B4A; color:#A32D2D; font-weight:700; }
+.cond { margin-top:7px; padding:9px; background:var(--color-background-secondary); border-radius:var(--border-radius-md); border-left:2px solid #185FA5; }
+.photo-box { border:0.5px dashed var(--color-border-secondary); border-radius:var(--border-radius-md); padding:1rem; text-align:center; cursor:pointer; }
+.photo-box:hover { background:var(--color-background-secondary); }
+.photo-preview { max-width:120px; max-height:155px; border-radius:5px; margin:0 auto 8px; display:block; object-fit:contain; }
+.nav { display:flex; gap:10px; margin-top:1.2rem; }
+.nav-btn { flex:1; padding:10px; border-radius:var(--border-radius-md); font-size:14px; font-weight:700; cursor:pointer; border:0.5px solid var(--color-border-secondary); background:var(--color-background-primary); color:var(--color-text-primary); }
+.nav-btn:hover { background:var(--color-background-secondary); }
+.nav-btn.blue { background:#185FA5; color:#fff; border-color:#185FA5; }
+.nav-btn.green { background:#3B6D11; color:#fff; border-color:#3B6D11; }
+.finish { text-align:center; padding:2rem 0; }
+.finish h2 { font-size:20px; font-weight:700; margin-bottom:8px; }
+.finish p { font-size:14px; color:var(--color-text-secondary); margin-bottom:1.5rem; }
+.pdf-btn { display:inline-flex; align-items:center; gap:8px; background:#185FA5; color:#fff; border:none; border-radius:var(--border-radius-md); padding:12px 26px; font-size:15px; font-weight:700; cursor:pointer; }
+.pdf-btn:hover { background:#0C447C; }
+.reset-btn { display:inline-flex; align-items:center; gap:6px; background:none; color:var(--color-text-secondary); border:0.5px solid var(--color-border-secondary); border-radius:var(--border-radius-md); padding:8px 16px; font-size:13px; cursor:pointer; margin-top:10px; }
+</style>
+
+<div class="app">
+  <div class="header">
+    <h1>🆘 Notfall-Informationsblatt</h1>
+    <p>Schritt für Schritt ausfüllen – am Ende ein druckfähiges DIN-A4-PDF.</p>
+  </div>
+  <div class="step-dots" id="dots"></div>
+  <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+  <div class="progress-label" id="plabel"></div>
+  <div id="con"></div>
+  <div class="nav" id="nav"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const D = {
+  name:'', vorname:'', rufname:'', geb:'', strasse:'', plz:'', ort:'',
+  natio:'', muttersprache:'', kasse:'', versnr:'', blut:'Unbekannt',
+  herzinfarkt:'', blutverduennung:'', herzschrittmacher:'', bypass:'',
+  hypertonie:'', asthma:'', diabetes:'', epilepsie:'',
+  niere:'', dialyse:'', haemophilie:'', schlaganfall:'',
+  diagnosen:'', ops:'',
+  medplan:'', medort:'',
+  ha_name:'', ha_anschrift:'', ha_tel:'',
+  vv:'', vvort:'', pv:'', pvort:'', os:'', osort:'',
+  k1_name:'', k1_bez:'', k1_anschrift:'', k1_tel:'', k1_mob:'',
+  k2_name:'', k2_bez:'', k2_anschrift:'', k2_tel:'', k2_mob:'',
+  haustier:'', haustierhelfer:'',
+  datum:'', unterschrift:'',
+  photo: null
+};
+
+let step = 0;
+const STEPS = ['Persönliche Angaben','Vorerkrankungen','Diagnosen & Eingriffe',
+               'Medikamenten-Plan','Hausarzt','Rechtliche Dokumente',
+               'Notfallkontakte','Haustier & Abschluss'];
+
+function saveAll() {
+  Object.keys(D).filter(k => k !== 'photo').forEach(k => {
+    const el = document.getElementById('f_'+k);
+    if (el) D[k] = el.value;
+  });
+}
+
+function field(key, label, type, ph) {
+  const v = D[key] || '';
+  const esc = v.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  if (type === 'textarea')
+    return `<div class="field"><label>${label}</label><textarea id="f_${key}" style="min-height:${key==='medplan'?'160px':'65px'}">${esc}</textarea></div>`;
+  return `<div class="field"><label>${label}</label><input type="${type||'text'}" id="f_${key}" value="${esc}" placeholder="${ph||''}"></div>`;
+}
+
+function selField(key, label, opts) {
+  const v = D[key] || opts[0];
+  return `<div class="field"><label>${label}</label>
+    <select id="f_${key}" style="font-size:14px;padding:8px 11px;font-family:Calibri,sans-serif" onchange="D['${key}']=this.value">
+      ${opts.map(o=>`<option${v===o?' selected':''}>${o}</option>`).join('')}
+    </select></div>`;
+}
+
+function ynField(key, label) {
+  const v = D[key] || '';
+  return `<div class="yn-item"><label>${label}</label><div class="yn-group">
+    <div class="yn-btn${v==='ja'?' ja':''}" onclick="setYN('${key}','ja')">✓ Ja</div>
+    <div class="yn-btn${v==='nein'?' nein':''}" onclick="setYN('${key}','nein')">✗ Nein</div>
+  </div></div>`;
+}
+
+function setYN(key, val) { saveAll(); D[key]=val; render(); }
+
+function loadPhoto(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=ev=>{ saveAll(); D.photo=ev.target.result; render(); };
+  r.readAsDataURL(file);
+}
+
+function render() {
+  if (step >= STEPS.length) { showFinish(); return; }
+  document.getElementById('dots').innerHTML = STEPS.map((_,i)=>
+    `<div class="dot${i===step?' active':i<step?' done':''}" title="${STEPS[i]}"></div>`).join('');
+  document.getElementById('pbar').style.width = Math.round((step/STEPS.length)*100)+'%';
+  document.getElementById('plabel').textContent = `Schritt ${step+1} von ${STEPS.length} – ${STEPS[step]}`;
+
+  let html = '';
+
+  if (step===0) {
+    html=`<div class="card"><div class="sec-title">👤 Persönliche Angaben</div>
+      <div class="row3">
+        ${field('vorname','Vorname','text','Max')}
+        ${field('name','Nachname','text','Mustermann')}
+        ${field('rufname','Rufname (wird so angesprochen)','text','Maxi')}
+      </div>
+      <div class="row2">
+        ${field('geb','Geb. am','date','')}
+        ${selField('blut','Blutgruppe',['Unbekannt','A+','A-','B+','B-','AB+','AB-','0+','0-'])}
+      </div>
+      ${field('strasse','Straße / Nr.','text','Musterstraße 1')}
+      <div class="row2">${field('plz','PLZ','text','10115')}${field('ort','Ort','text','Berlin')}</div>
+      <div class="row2">${field('natio','Nationalität','text','Deutsch')}${field('muttersprache','Muttersprache','text','Deutsch')}</div>
+      <div class="row2">
+        ${field('kasse','Krankenkasse','text','AOK, TK …')}
+        ${field('versnr','Vers.-Nr.','text','')}
+      </div>
+    </div>
+    <div class="card"><div class="sec-title">📸 Foto (optional)</div>
+      <div class="photo-box" onclick="document.getElementById('photoIn').click()">
+        ${D.photo?`<img src="${D.photo}" class="photo-preview">`:'<div style="font-size:28px;margin-bottom:5px">📷</div>'}
+        <div style="font-size:12px;color:var(--color-text-secondary)">${D.photo?'Foto ändern':'Foto hochladen – klicken'}</div>
+      </div>
+      <input type="file" id="photoIn" accept="image/*" style="display:none" onchange="loadPhoto(event)">
+    </div>`;
+  }
+
+  else if (step===1) {
+    html=`<div class="card"><div class="sec-title">❤️ Vorerkrankungen – Ja / Nein</div>
+      <div class="yn-grid">
+        ${ynField('herzinfarkt','Herzinfarkt')}
+        ${ynField('blutverduennung','Antikoagulation (Blutverdünnung)')}
+        ${ynField('herzschrittmacher','Herzschrittmacher')}
+        ${ynField('bypass','Bypass-Operation')}
+        ${ynField('hypertonie','Hypertonie (Bluthochdruck)')}
+        ${ynField('asthma','Asthma / Chron. Bronchitis')}
+        ${ynField('diabetes','Diabetes')}
+        ${ynField('epilepsie','Epilepsie')}
+        ${ynField('niere','Nierenerkrankung')}
+        ${ynField('dialyse','Dialysebehandlung')}
+        ${ynField('haemophilie','Hämophilie')}
+        ${ynField('schlaganfall','Schlaganfall')}
+      </div>
+    </div>`;
+  }
+
+  else if (step===2) {
+    html=`<div class="card"><div class="sec-title">📋 Weitere Diagnosen & Einschränkungen</div>
+      ${field('diagnosen','Hörschwäche, Seh-/Bewegungseinschränkungen, Hilfsmittel etc.','textarea')}
+    </div>
+    <div class="card"><div class="sec-title">🔧 Wichtige operative Eingriffe</div>
+      ${field('ops','Implantate, Unfälle etc.','textarea')}
+    </div>`;
+  }
+
+  else if (step===3) {
+    html=`<div class="card"><div class="sec-title">💊 Medikamenten-Plan</div>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.6rem">Tragen Sie alle Medikamente mit Dosis und Einnahmehinweisen frei ein.</p>
+      ${field('medplan','Medikamente (z.B. Metformin 500mg – morgens und abends, ASS 100mg – morgens …)','textarea','')}
+      <div style="margin-top:0.8rem">${field('medort','Wo befinden sich Ihre Medikamente?','text','z.B. Küchenschrank oben links')}</div>
+    </div>`;
+  }
+
+  else if (step===4) {
+    html=`<div class="card"><div class="sec-title">🏥 Hausarztpraxis</div>
+      ${field('ha_name','Name der Praxis / des Arztes','text','Dr. Maria Müller')}
+      ${field('ha_anschrift','Anschrift','text','Musterstraße 1, 10115 Berlin')}
+      ${field('ha_tel','Telefon','tel','+49 30 …')}
+    </div>`;
+  }
+
+  else if (step===5) {
+    html=`<div class="card"><div class="sec-title">📄 Rechtliche Dokumente</div>
+      <div class="yn-grid">
+        ${ynField('vv','Vorsorgevollmacht vorhanden?')}
+        ${ynField('pv','Patientenverfügung vorhanden?')}
+        ${ynField('os','Organspendeausweis vorhanden?')}
+      </div>
+      <div style="margin-top:0.8rem">
+        ${D.vv==='ja'?`<div class="cond">${field('vvort','Aufbewahrungsort Vorsorgevollmacht','text','z.B. Schreibtischschublade …')}</div>`:''}
+        ${D.pv==='ja'?`<div class="cond" style="margin-top:7px">${field('pvort','Aufbewahrungsort Patientenverfügung','text','z.B. Ordner im Wohnzimmer …')}</div>`:''}
+        ${D.os==='ja'?`<div class="cond" style="margin-top:7px">${field('osort','Aufbewahrungsort Organspendeausweis','text','z.B. Geldbörse …')}</div>`:''}
+      </div>
+    </div>`;
+  }
+
+  else if (step===6) {
+    html=`<div class="card"><div class="sec-title">📞 Notfallkontaktperson 1</div>
+      <div class="row2">${field('k1_name','Name','text','')}${field('k1_bez','Beziehung','text','z.B. Ehefrau')}</div>
+      ${field('k1_anschrift','Anschrift','text','')}
+      <div class="row2">${field('k1_tel','Telefonnummer','tel','')}${field('k1_mob','Mobilnummer','tel','')}</div>
+    </div>
+    <div class="card"><div class="sec-title">📞 Notfallkontaktperson 2</div>
+      <div class="row2">${field('k2_name','Name','text','')}${field('k2_bez','Beziehung','text','z.B. Sohn')}</div>
+      ${field('k2_anschrift','Anschrift','text','')}
+      <div class="row2">${field('k2_tel','Telefonnummer','tel','')}${field('k2_mob','Mobilnummer','tel','')}</div>
+    </div>`;
+  }
+
+  else if (step===7) {
+    html=`<div class="card"><div class="sec-title">🐾 Haustier</div>
+      <div class="yn-grid">${ynField('haustier','Haben Sie ein Haustier?')}</div>
+      ${D.haustier==='ja'?`<div class="cond" style="margin-top:7px">${field('haustierhelfer','Wer kann sich um das Haustier kümmern?','text','Name und Telefonnummer')}</div>`:''}
+    </div>
+    <div class="card"><div class="sec-title">✍️ Datum & Unterschrift</div>
+      <div class="row2">
+        ${field('datum','Datum des Ausfüllens','date','')}
+        ${field('unterschrift','Unterschrift (Druckbuchstaben)','text','')}
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('con').innerHTML = html;
+  let nav='';
+  if(step>0) nav+=`<button class="nav-btn" onclick="prev()">← Zurück</button>`;
+  if(step<STEPS.length-1) nav+=`<button class="nav-btn blue" onclick="next()">Weiter →</button>`;
+  else nav+=`<button class="nav-btn green" onclick="finish()">✓ PDF erstellen</button>`;
+  document.getElementById('nav').innerHTML=nav;
+}
+
+function next()   { saveAll(); step++; render(); window.scrollTo(0,0); }
+function prev()   { saveAll(); step--; render(); window.scrollTo(0,0); }
+function finish() { saveAll(); showFinish(); }
+
+function showFinish() {
+  document.getElementById('con').innerHTML=`<div class="finish">
+    <div style="font-size:44px;margin-bottom:12px">✅</div>
+    <h2>Alle Angaben gespeichert!</h2>
+    <p>Klicken Sie unten, um das vollständige PDF zu erstellen.</p>
+    <button class="pdf-btn" onclick="genPDF()">📄 PDF herunterladen</button><br>
+    <button class="reset-btn" onclick="location.reload()">↩ Neu beginnen</button>
+  </div>`;
+  document.getElementById('nav').innerHTML='';
+  document.getElementById('pbar').style.width='100%';
+  document.getElementById('plabel').textContent='Fertig!';
+  document.querySelectorAll('.dot').forEach(d=>{d.classList.remove('active');d.classList.add('done');});
+}
+
+// ══════════════════════════════════════════════════════════════════
+// PDF
+// ══════════════════════════════════════════════════════════════════
+function fd(s){ if(!s||!s.trim())return'–'; const p=s.split('-'); return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:s; }
+function t(v){ return(v&&String(v).trim())?String(v).trim():'–'; }
+
+function genPDF() {
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const W=210,H=297,ml=10,mr=200,cw=190;
+  let y=0;
+
+  // ── HEADER ──
+  doc.setFillColor(178,12,12);
+  doc.rect(0,0,W,25,'F');
+  doc.setFontSize(16);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+  doc.text('NOTFALL-INFORMATIONSBLATT',W/2,10,{align:'center'});
+  doc.setFontSize(8.5);doc.setFont('helvetica','normal');
+  doc.text('Im Notfall bitte vorlegen  •  In case of emergency please show this document',W/2,19,{align:'center'});
+  y=28;
+
+  // ── FOTO proportional ──
+  let pW=0,pH=0,pX=0,pY_=0;
+  const maxPW=32,maxPH=52;
+  if(D.photo){
+    const img=new Image(); img.src=D.photo;
+    const nw=img.naturalWidth||3,nh=img.naturalHeight||4,r=nw/nh;
+    if(r>maxPW/maxPH){pW=maxPW;pH=maxPW/r;}else{pH=maxPH;pW=maxPH*r;}
+    pX=mr-pW; pY_=y;
+  }
+
+  const infoW = D.photo ? cw-pW-5 : cw;
+  const boxH = 58;
+
+  // ── PERSONEN-BOX: klar strukturiert, schnell erfassbar ──
+  doc.setFillColor(210,226,252);
+  doc.roundedRect(ml,y,infoW,boxH,2,2,'F');
+
+  // Vorname groß + Rufname
+  const vname=(D.vorname||'').trim();
+  const nname=(D.name||'').trim();
+  const rufname=(D.rufname||'').trim();
+  const fullName=[vname,nname].filter(Boolean).join('  ')||(rufname||'(kein Name)');
+  const rufLabel=rufname?`  (»${rufname}«)`:'';
+
+  doc.setFontSize(18);doc.setFont('helvetica','bold');doc.setTextColor(6,32,84);
+  doc.text(fullName+rufLabel,ml+4,y+11);
+
+  // Trennlinie
+  doc.setDrawColor(150,185,230);
+  doc.line(ml+3,y+14,ml+infoW-3,y+14);
+
+  // Daten in 2 Spalten, mit farbigen Label-Chips für schnelle Erfassbarkeit
+  const col1=ml+4, col2=ml+infoW*0.5+2;
+  const lColor=[80,100,130], vColor=[8,8,8];
+
+  function chip(label,value,cx,cy,chipW){
+    chipW=chipW||42;
+    // Label-Chip
+    doc.setFillColor(170,198,238);
+    doc.roundedRect(cx,cy-3.5,chipW,5,1,1,'F');
+    doc.setFontSize(6.5);doc.setFont('helvetica','bold');doc.setTextColor(20,48,100);
+    doc.text(label,cx+1.5,cy);
+    // Wert
+    doc.setFontSize(8.5);doc.setFont('helvetica','bold');doc.setTextColor(...vColor);
+    doc.text(doc.splitTextToSize(t(value),infoW/2-chipW-6)[0],cx+chipW+2,cy);
+  }
+
+  const rowH=9;
+  chip('GEB. AM',      fd(D.geb),          col1, y+21, 22);
+  chip('BLUTGRUPPE',   D.blut,             col2, y+21, 28);
+  chip('NATIONALITÄT', D.natio,            col1, y+21+rowH, 28);
+  chip('MUTTERSPRACHE',D.muttersprache,    col2, y+21+rowH, 32);
+  chip('KRANKENKASSE', D.kasse,            col1, y+21+rowH*2, 28);
+  chip('VERS.-NR.',    D.versnr,           col2, y+21+rowH*2, 22);
+
+  // Adresse volle Breite
+  const adrStr=[D.strasse,[D.plz,D.ort].filter(Boolean).join(' ')].filter(s=>s&&s.trim()).join(',  ')||'–';
+  chip('ANSCHRIFT', adrStr, col1, y+21+rowH*3, 22);
+
+  // Foto
+  if(D.photo&&pW>0){
+    const centerY=y+(boxH-pH)/2;
+    try{doc.addImage(D.photo,'JPEG',pX,centerY,pW,pH);}catch(e){}
+    doc.setDrawColor(148,182,222);doc.rect(pX,centerY,pW,pH);
+  }
+  y+=boxH+4;
+
+  // ── HELPERS ──
+  function secHead(title,r,g2,b){
+    doc.setFillColor(r,g2,b);doc.rect(ml,y,cw,7,'F');
+    doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+    doc.text(title,ml+3,y+5);y+=8;
+  }
+
+  function r2(l1,v1,l2,v2,lw2){
+    lw2=lw2||28;
+    const hw=(cw-3)/2;
+    doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(88,105,122);
+    doc.text(l1,ml+2,y+5);if(l2)doc.text(l2,ml+hw+4,y+5);
+    doc.setFont('helvetica','bold');doc.setTextColor(10,10,10);
+    doc.text(doc.splitTextToSize(t(v1),hw-lw2-2)[0],ml+lw2,y+5);
+    if(l2)doc.text(doc.splitTextToSize(t(v2),hw-lw2-2)[0],ml+hw+lw2+2,y+5);
+    doc.setDrawColor(205,215,228);doc.line(ml,y+7,mr,y+7);y+=8;
+  }
+
+  function r1(lbl,val,lw2){
+    lw2=lw2||30;
+    const lines=doc.splitTextToSize(t(val),cw-lw2-3);
+    const rh=Math.max(7,lines.length*4+3);
+    doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(88,105,122);
+    doc.text(lbl,ml+2,y+5);
+    doc.setFont('helvetica','bold');doc.setTextColor(10,10,10);
+    doc.text(lines,ml+lw2,y+5);
+    doc.setDrawColor(205,215,228);doc.line(ml,y+rh,mr,y+rh);y+=rh+1;
+  }
+
+  // ── VORERKRANKUNGEN ──
+  secHead('VORERKRANKUNGEN',155,12,12);
+  const ynList=[
+    ['Herzinfarkt',D.herzinfarkt],['Antikoagulation',D.blutverduennung],
+    ['Herzschrittmacher',D.herzschrittmacher],['Bypass-OP',D.bypass],
+    ['Hypertonie',D.hypertonie],['Asthma/Bronchitis',D.asthma],
+    ['Diabetes',D.diabetes],['Epilepsie',D.epilepsie],
+    ['Nierenerkrankung',D.niere],['Dialyse',D.dialyse],
+    ['Hämophilie',D.haemophilie],['Schlaganfall',D.schlaganfall]
+  ];
+  const nc=4,cW=cw/nc,cH=8.5;
+  for(let i=0;i<ynList.length;i+=nc){
+    ynList.slice(i,i+nc).forEach((item,j)=>{
+      const x=ml+j*cW,val=item[1];
+      const bg=val==='ja'?[255,220,220]:val==='nein'?[220,248,220]:[242,242,245];
+      const fc=val==='ja'?[162,10,10]:val==='nein'?[14,102,18]:[122,128,138];
+      doc.setFillColor(...bg);doc.rect(x+0.5,y,cW-1,cH,'F');
+      doc.setFontSize(7);doc.setFont('helvetica','bold');doc.setTextColor(...fc);
+      doc.text(val==='ja'?'JA':val==='nein'?'NEIN':'?',x+2.5,y+3.8);
+      doc.setFont('helvetica','normal');doc.setTextColor(16,16,16);
+      doc.text(item[0],x+2.5,y+7.8);
+    });
+    doc.setDrawColor(205,215,228);doc.line(ml,y+cH,mr,y+cH);
+    y+=cH+0.5;
+  }
+  y+=3;
+
+  // ── DIAGNOSEN & OPS ──
+  secHead('WEITERE DIAGNOSEN & OPERATIVE EINGRIFFE',38,82,142);
+  r1('Diagnosen / Einschränkungen:',D.diagnosen,46);
+  r1('Operative Eingriffe / Implantate:',D.ops,46);
+  y+=2;
+
+  // ── MEDIKAMENTEN-PLAN (freie Schreibfläche) ──
+  secHead('MEDIKAMENTEN-PLAN',82,42,142);
+  const medLines=doc.splitTextToSize(t(D.medplan),cw-6);
+  const medH=Math.max(18,medLines.length*4.5+6);
+  doc.setFillColor(248,246,255);doc.rect(ml,y,cw,medH,'F');
+  doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(10,10,10);
+  doc.text(medLines,ml+3,y+5);
+  doc.setDrawColor(205,215,228);doc.rect(ml,y,cw,medH);
+  y+=medH+1;
+  r1('Aufbewahrungsort Medikamente:',D.medort,50);
+  y+=2;
+
+  // ── HAUSARZT ──
+  secHead('HAUSARZTPRAXIS',10,100,70);
+  r2('Praxis / Arzt:',D.ha_name,'Telefon:',D.ha_tel);
+  r1('Anschrift:',D.ha_anschrift,20);
+  y+=2;
+
+  // ── DOKUMENTE ──
+  secHead('RECHTLICHE DOKUMENTE',142,102,8);
+  const docs=[['Vorsorgevollmacht',D.vv,D.vvort],['Patientenverfügung',D.pv,D.pvort],['Organspendeausweis',D.os,D.osort]];
+  const dw=cw/3;
+  docs.forEach((d,i)=>{
+    const x=ml+i*dw,val=d[1],ort=d[2];
+    const bg=val==='ja'?[220,248,220]:val==='nein'?[255,220,220]:[242,242,245];
+    const fc=val==='ja'?[10,102,22]:val==='nein'?[155,12,12]:[110,116,126];
+    doc.setFillColor(...bg);doc.rect(x+0.5,y,dw-1,15,'F');
+    doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(...fc);
+    doc.text((val==='ja'?'✓ JA':val==='nein'?'✗ NEIN':'?')+' – '+d[0],x+2.5,y+6);
+    doc.setFont('helvetica','normal');doc.setTextColor(28,28,28);doc.setFontSize(7);
+    doc.text('Ort: '+(val==='ja'&&ort&&ort.trim()?ort:'–'),x+2.5,y+12);
+  });
+  doc.setDrawColor(200,212,225);doc.line(ml,y+15,mr,y+15);y+=17;
+
+  // ── NOTFALLKONTAKTE ──
+  secHead('NOTFALLKONTAKTPERSONEN',12,58,128);
+  const hw=cw/2-2;
+  doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(8,46,100);
+  doc.text('Kontaktperson 1',ml+2,y+5);
+  doc.text('Kontaktperson 2',ml+hw+5,y+5);
+  doc.setDrawColor(178,196,220);doc.line(ml,y+7,mr,y+7);y+=8;
+  [
+    ['Name:',D.k1_name,D.k2_name],
+    ['Beziehung:',D.k1_bez,D.k2_bez],
+    ['Anschrift:',D.k1_anschrift,D.k2_anschrift],
+    ['Telefon:',D.k1_tel,D.k2_tel],
+    ['Mobil:',D.k1_mob,D.k2_mob]
+  ].forEach(row=>{
+    doc.setFontSize(7.5);doc.setFont('helvetica','normal');doc.setTextColor(92,110,126);
+    doc.text(row[0],ml+2,y+5);doc.text(row[0],ml+hw+5,y+5);
+    doc.setFont('helvetica','bold');doc.setTextColor(10,10,10);
+    doc.text(doc.splitTextToSize(t(row[1]),hw-18)[0],ml+18,y+5);
+    doc.text(doc.splitTextToSize(t(row[2]),hw-18)[0],ml+hw+20,y+5);
+    doc.setDrawColor(205,218,230);doc.line(ml,y+7,mr,y+7);y+=8;
+  });
+  y+=2;
+
+  // ── HAUSTIER ──
+  if(D.haustier){
+    secHead('HAUSTIER',112,68,12);
+    r2('Haustier:',D.haustier==='ja'?'Ja':'Nein','Betreuung:',D.haustier==='ja'?D.haustierhelfer:'–',22);
+    y+=2;
+  }
+
+  // ── DATUM & UNTERSCHRIFT – füllt Rest der Seite ──
+  const bH=Math.max(18,H-y-6);
+  doc.setFillColor(240,244,252);doc.rect(ml,y,cw,bH,'F');
+  doc.setDrawColor(182,198,220);doc.rect(ml,y,cw,bH);
+  const mid=y+bH*0.38, mid2=y+bH*0.68;
+  doc.setFontSize(8.5);doc.setFont('helvetica','normal');doc.setTextColor(75,94,112);
+  doc.text('Datum:',ml+5,mid);
+  doc.setFont('helvetica','bold');doc.setTextColor(10,10,10);
+  doc.text(fd(D.datum)||'_______________________',ml+24,mid);
+  doc.setFont('helvetica','normal');doc.setTextColor(75,94,112);
+  doc.text('Unterschrift:',ml+5,mid2);
+  doc.setFont('helvetica','bold');doc.setTextColor(10,10,10);
+  doc.text(D.unterschrift||'_______________________________________________',ml+32,mid2);
+
+  const nm=[D.vorname,D.name].filter(Boolean).join('_')||'Person';
+  doc.save(`Notfall-Informationsblatt_${nm}.pdf`);
+}
+
+render();
+</script>
